@@ -142,6 +142,33 @@ input.nameEdit:focus{border-color:var(--petrol);outline:none;background:var(--ca
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
 .section-head h2{margin-bottom:0}
 #printCodes{display:none}
+.fb-toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem}
+.fb-toolbar .field select,.fb-toolbar .field input{min-width:11rem}
+.fb-count{color:var(--muted);font-size:.85rem;margin-bottom:.8rem}
+.fb-group{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:.8rem}
+.fb-group>summary{
+  cursor:pointer;list-style:none;padding:.7rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+}
+.fb-group>summary::-webkit-details-marker{display:none}
+.fb-group>summary::before{content:'▸';color:var(--muted);margin-right:.2rem;transition:transform .15s}
+.fb-group[open]>summary::before{transform:rotate(90deg)}
+.fb-group>summary .fb-title{flex:1;font-weight:700}
+.fb-group>summary .fb-title .sub{color:var(--muted);font-weight:400;font-size:.8rem;margin-left:.4rem}
+.fb-items{padding:0 .9rem .8rem;display:flex;flex-direction:column;gap:.6rem}
+.fb-item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem}
+.fb-item-head{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.45rem;font-size:.85rem}
+.fb-item-head strong{color:var(--petrol)}
+.fb-item-head .muted{font-size:.78rem}
+.fb-answer{display:grid;grid-template-columns:minmax(9rem,30%) 1fr;gap:.2rem .8rem;padding:.3rem 0;font-size:.88rem}
+.fb-answer+.fb-answer{border-top:1px dashed var(--line)}
+.fb-answer .label{color:var(--muted);font-weight:600}
+.fb-answer.pos .label::before{content:'＋ ';color:var(--petrol)}
+.fb-answer.neg .label::before{content:'? ';color:var(--amber);font-weight:800}
+.fb-answer.info .label::before{content:'· ';color:var(--muted)}
+.fb-answer .value{white-space:pre-wrap}
+.fb-answer .value.empty{color:var(--muted)}
+.fb-mark{background:#FCEFD9;color:inherit;border-radius:3px}
+@media (max-width:560px){.fb-answer{grid-template-columns:1fr}}
 
 @media print{
   #loginScreen, #app, #answersOverlay, #passwordOverlay{display:none !important}
@@ -216,6 +243,21 @@ input.nameEdit:focus{border-color:var(--petrol);outline:none;background:var(--ca
     <h2>Fortschritt</h2>
     <label class="toggle-line"><input type="checkbox" id="hideDoneModules"> Erledigte Module ausblenden</label>
     <div id="progressWrap"><p class="muted">Lade …</p></div>
+  </section>
+
+  <section id="feedbackSection">
+    <h2>Rückmeldungen aus den Exit-Karten</h2>
+    <p class="muted" style="margin-bottom:1rem">Die offenen Antworten am Ende jedes Moduls: was die Lehrkräfte schätzen und mitnehmen (＋) und wo sie zweifeln oder unsicher sind (?).</p>
+    <div class="fb-toolbar">
+      <div class="field"><label for="fbGroup">Gruppieren nach</label>
+        <select id="fbGroup"><option value="teacher">Lehrkraft</option><option value="module">Modul</option></select></div>
+      <div class="field"><label for="fbCourse">Kurs</label><select id="fbCourse"></select></div>
+      <div class="field"><label for="fbTeacher">Lehrkraft</label><select id="fbTeacher"></select></div>
+      <div class="field"><label for="fbModule">Modul</label><select id="fbModule"></select></div>
+      <div class="field"><label for="fbSearch">Suche im Text</label><input type="search" id="fbSearch" class="course-search" placeholder="Stichwort …"></div>
+    </div>
+    <label class="toggle-line"><input type="checkbox" id="fbOnlyDoubts"> Nur Antworten mit Zweifeln/Unsicherheiten zeigen</label>
+    <div id="feedbackWrap"><p class="muted">Lade …</p></div>
   </section>
 
   <section id="visibilitySection">
@@ -352,6 +394,8 @@ async function loadAll() {
   renderModulePreviews();
   renderVisibilityMatrix();
   renderProgress();
+  renderFeedbackFilters();
+  renderFeedback();
 }
 
 /* ---------- Module ansehen ---------- */
@@ -694,6 +738,160 @@ function renderProgress() {
   });
 }
 document.getElementById('hideDoneModules').addEventListener('change', renderProgress);
+
+/* ---------- Rückmeldungen (Exit-Karten) ---------- */
+// Felder der Exit-Karte je Modul-Key. "pos" = was die Lehrkraft schätzt/mitnimmt,
+// "neg" = Zweifel, Sorgen, Unsicherheiten, "info" = sonstige Reflexion.
+// Labels wie in der jeweiligen SPA (Modul*_SPA.html, Karte "Exit-Karte").
+var EXIT_DEFAULT = [
+  { key: 'exitMit', label: 'Das leuchtet mir am meisten ein', kind: 'pos' },
+  { key: 'exitSorge', label: 'Da bin ich skeptisch', kind: 'neg' },
+];
+var EXIT_FIELDS = {
+  'modul0-onboarding': [['exitMit', 'Das nehme ich mit', 'pos'], ['exitSorge', 'Das macht mir noch Sorge', 'neg']],
+  'modul1-7-win-gespraech': [['exitWertvoll', 'Mein wertvollstes Block-1-Werkzeug', 'pos'], ['exitBaustelle', 'Woran ich in Block 1 weiterarbeiten muss', 'neg']],
+  'modul2-6-do-now-exit-ticket': [['exitMit', 'Mein wertvollstes Werkzeug aus Block 2', 'pos'], ['exitSorge', 'Wo ich noch unsicher bin', 'neg']],
+  'modul3-1-gedaechtnis': [['exitMit', 'Der Satz, der bei mir hängen bleibt', 'pos'], ['exitSorge', 'Eine Situation, die ich jetzt anders deute', 'info']],
+  'modul3-2-kognitive-last': [['exitMit', 'Was ich an meinem Material als Erstes ändere', 'pos'], ['exitSorge', 'Wo mir das Weglassen schwerfällt', 'neg']],
+  'modul3-3-aufmerksamkeit': [['exitMit', 'Wo meine Schüler bisher auf das Falsche achten', 'info'], ['exitSorge', 'Eine Aufgabe, die ich umbauen werde', 'info']],
+  'modul3-4-abruf': [['exitMit', 'Welches Format ich zuerst ausprobiere', 'pos'], ['exitSorge', 'Was mich an Quizzen ohne Note noch zweifeln lässt', 'neg']],
+  'modul3-5-verteilen-mischen': [['exitMit', 'Das Thema, das nach der Einheit nie wieder auftaucht', 'pos'], ['exitSorge', 'Wie meine Klasse auf gemischte Aufgaben reagieren wird', 'neg']],
+  'modul3-6-vernetzen': [['exitMit', 'Mein wertvollstes Konzept aus Block 3', 'pos'], ['exitSorge', 'Was ich meinen Schülern davon zuerst weitergebe', 'info']],
+};
+function exitFieldsFor(m) {
+  var def = EXIT_FIELDS[m.key];
+  if (!def) return EXIT_DEFAULT;
+  return def.map(function (d) { return { key: d[0], label: d[1], kind: d[2] }; });
+}
+
+function fbSelectOptions(sel, items, allLabel) {
+  var prev = sel.value;
+  sel.innerHTML = '<option value="">' + esc(allLabel) + '</option>' + items.map(function (it) {
+    return '<option value="' + esc(it.value) + '">' + esc(it.label) + '</option>';
+  }).join('');
+  if (items.some(function (it) { return it.value === prev; })) sel.value = prev;
+}
+
+function renderFeedbackFilters() {
+  fbSelectOptions(document.getElementById('fbCourse'),
+    db.courses.map(function (c) { return { value: c.id, label: c.name }; }), 'Alle Kurse');
+  var courseId = document.getElementById('fbCourse').value;
+  fbSelectOptions(document.getElementById('fbTeacher'),
+    db.teachers.filter(function (t) { return !courseId || t.course_id === courseId; })
+      .map(function (t) { return { value: t.id, label: t.name }; }), 'Alle Lehrkräfte');
+  fbSelectOptions(document.getElementById('fbModule'),
+    db.modules.map(function (m) { return { value: m.id, label: moduleShortCode(m) + ' · ' + m.title.replace(/^Modul [0-9.]+[a-z]? · /, '') }; }), 'Alle Module');
+}
+
+// Sammelt alle Exit-Karten-Einträge mit mindestens einer nicht-leeren Antwort.
+function collectFeedback() {
+  var teacherById = {}, moduleById = {}, moduleIdx = {};
+  db.teachers.forEach(function (t) { teacherById[t.id] = t; });
+  db.modules.forEach(function (m, i) { moduleById[m.id] = m; moduleIdx[m.id] = i; });
+  var out = [];
+  db.progress.forEach(function (p) {
+    var t = teacherById[p.teacher_id], m = moduleById[p.module_id];
+    if (!t || !m || !p.state || typeof p.state !== 'object') return;
+    var answers = exitFieldsFor(m).map(function (f) {
+      var v = p.state[f.key];
+      return { label: f.label, kind: f.kind, value: v == null ? '' : String(v).trim() };
+    });
+    if (!answers.some(function (a) { return a.value; })) return;
+    out.push({ teacher: t, module: m, moduleIdx: moduleIdx[m.id], answers: answers, entry: p });
+  });
+  return out;
+}
+
+function fbHighlight(text, q) {
+  var html = esc(text);
+  if (!q) return html;
+  var qe = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return html.replace(new RegExp('(' + qe + ')', 'gi'), '<mark class="fb-mark">$1</mark>');
+}
+
+function renderFeedback() {
+  var wrap = document.getElementById('feedbackWrap');
+  var groupBy = document.getElementById('fbGroup').value;
+  var courseId = document.getElementById('fbCourse').value;
+  var teacherId = document.getElementById('fbTeacher').value;
+  var moduleId = document.getElementById('fbModule').value;
+  var q = document.getElementById('fbSearch').value.trim();
+  var ql = q.toLowerCase();
+  var onlyDoubts = document.getElementById('fbOnlyDoubts').checked;
+  var courseName = {};
+  db.courses.forEach(function (c) { courseName[c.id] = c.name; });
+
+  var items = collectFeedback().filter(function (it) {
+    if (courseId && it.teacher.course_id !== courseId) return false;
+    if (teacherId && it.teacher.id !== teacherId) return false;
+    if (moduleId && it.module.id !== moduleId) return false;
+    if (onlyDoubts && !it.answers.some(function (a) { return a.kind === 'neg' && a.value; })) return false;
+    if (ql && !it.answers.some(function (a) { return a.value.toLowerCase().indexOf(ql) !== -1; })) return false;
+    return true;
+  });
+
+  if (items.length === 0) {
+    wrap.innerHTML = '<p class="muted">' + (db.progress.length ? 'Keine Rückmeldungen für diese Auswahl.' : 'Noch keine Rückmeldungen.') + '</p>';
+    return;
+  }
+
+  var groups = [], groupMap = {};
+  items.forEach(function (it) {
+    var gid = groupBy === 'module' ? it.module.id : it.teacher.id;
+    if (!groupMap[gid]) {
+      groupMap[gid] = { id: gid, items: [],
+        title: groupBy === 'module' ? moduleShortCode(it.module) + ' · ' + it.module.title.replace(/^Modul [0-9.]+[a-z]? · /, '') : it.teacher.name,
+        sub: groupBy === 'module' ? '' : (courseName[it.teacher.course_id] || ''),
+        sort: groupBy === 'module' ? it.moduleIdx : it.teacher.name.toLowerCase() };
+      groups.push(groupMap[gid]);
+    }
+    groupMap[gid].items.push(it);
+  });
+  groups.sort(function (a, b) { return a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0; });
+  groups.forEach(function (g) {
+    g.items.sort(function (a, b) {
+      if (groupBy === 'module') return a.teacher.name.localeCompare(b.teacher.name, 'de');
+      return a.moduleIdx - b.moduleIdx;
+    });
+  });
+
+  var openAll = groups.length <= 3 || !!(teacherId || moduleId || q);
+  var html = '<p class="fb-count">' + items.length + ' Exit-Karte' + (items.length === 1 ? '' : 'n') +
+    ' · ' + groups.length + (groupBy === 'module' ? ' Modul' + (groups.length === 1 ? '' : 'e') : ' Lehrkr' + (groups.length === 1 ? 'aft' : 'äfte')) + '</p>';
+  html += groups.map(function (g) {
+    var doubts = g.items.filter(function (it) { return it.answers.some(function (a) { return a.kind === 'neg' && a.value; }); }).length;
+    return '<details class="fb-group"' + (openAll ? ' open' : '') + '><summary>' +
+      '<span class="fb-title">' + esc(g.title) + (g.sub ? '<span class="sub">' + esc(g.sub) + '</span>' : '') + '</span>' +
+      '<span class="badge done">' + g.items.length + ' Karte' + (g.items.length === 1 ? '' : 'n') + '</span>' +
+      (doubts ? '<span class="badge progress">' + doubts + ' × Zweifel</span>' : '') +
+      '</summary><div class="fb-items">' +
+      g.items.map(function (it) {
+        var head = groupBy === 'module'
+          ? esc(it.teacher.name) + (courseName[it.teacher.course_id] ? ' <span class="muted">· ' + esc(courseName[it.teacher.course_id]) + '</span>' : '')
+          : esc(moduleShortCode(it.module) + ' · ' + it.module.title.replace(/^Modul [0-9.]+[a-z]? · /, ''));
+        var st = it.entry.state || {};
+        var when = st.submitted && st.submittedAt
+          ? '✓ eingereicht ' + new Date(st.submittedAt).toLocaleDateString('de-DE')
+          : 'Entwurf · ' + new Date(it.entry.updated_at).toLocaleDateString('de-DE');
+        return '<div class="fb-item"><div class="fb-item-head"><strong>' + head + '</strong>' +
+          '<button type="button" class="cell-open muted fb-open" data-teacher="' + it.teacher.id + '" data-module="' + it.module.id + '" title="Alle Antworten dieses Moduls anzeigen">' + esc(when) + ' · alle Antworten &rarr;</button></div>' +
+          it.answers.map(function (a) {
+            return '<div class="fb-answer ' + a.kind + '"><span class="label">' + esc(a.label) + '</span>' +
+              '<span class="value' + (a.value ? '' : ' empty') + '">' + (a.value ? fbHighlight(a.value, q) : '–') + '</span></div>';
+          }).join('') + '</div>';
+      }).join('') + '</div></details>';
+  }).join('');
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('.fb-open').forEach(function (btn) {
+    btn.addEventListener('click', function () { openAnswers(btn.dataset.teacher, btn.dataset.module); });
+  });
+}
+document.getElementById('fbCourse').addEventListener('change', function () { renderFeedbackFilters(); renderFeedback(); });
+['fbGroup', 'fbTeacher', 'fbModule', 'fbOnlyDoubts'].forEach(function (id) {
+  document.getElementById(id).addEventListener('change', renderFeedback);
+});
+document.getElementById('fbSearch').addEventListener('input', renderFeedback);
 
 /* ---------- Antworten-Ansicht ---------- */
 // Erwartetes Textformat (aus summaryText() der Modul-SPAs):
