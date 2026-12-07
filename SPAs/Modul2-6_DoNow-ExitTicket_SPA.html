@@ -139,6 +139,16 @@ p+p{margin-top:.7rem}
 .sentence{display:grid;gap:.5rem;margin-top:.6rem;font-size:.95rem}
 .sentence input{margin-top:.2rem}
 
+/* ---------- Praxistipps (aufklappbar) ---------- */
+details.tip{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--petrol);border-radius:var(--radius);padding:.85rem 1.1rem;margin-top:.8rem}
+details.tip summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:.98rem;color:var(--petrol);list-style:none;display:flex;justify-content:space-between;gap:.5rem}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary::after{content:"+";font-weight:800;font-size:1.1rem;transition:transform .2s}
+details.tip[open] summary::after{transform:rotate(45deg)}
+details.tip .tip-body{margin-top:.6rem;border-top:1px dashed var(--line);padding-top:.5rem;font-size:.9rem}
+details.tip .tip-body h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:.8rem 0 .3rem}
+details.tip .tip-body ul,details.tip .tip-body ol{padding-left:1.2rem;display:grid;gap:.3rem}
+
 /* ---------- Aufklappkarten ---------- */
 .q-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:1rem 1.15rem;margin-top:.8rem;cursor:pointer}
 .q-card h3{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0}
@@ -387,6 +397,61 @@ textarea{min-height:4.2em}
   </div>
   <h3 style="margin-top:1.4rem">Welches Do Now bringt Wiederholung?</h3>
   <div id="dnList"></div>
+  <h3 style="margin-top:1.4rem">Praxistipps zum Do Now</h3>
+  <p class="hint">Zum Aufklappen. Nimm dir, was du für dein Do Now unten brauchst.</p>
+  <details class="tip">
+    <summary>Was auf ein gutes Do Now gehört</summary>
+    <div class="tip-body">
+      <ul>
+        <li><strong>Ohne Nachfrage lösbar.</strong> Geht die erste Hand hoch, ist eine Aufgabe zu schwer oder unklar formuliert.</li>
+        <li><strong>Nur sicher Unterrichtetes.</strong> Neuer Stoff verunsichert und zwingt dich doch wieder zum Erklären.</li>
+        <li><strong>Kurze, eindeutige Antworten:</strong> ein Wort, eine Zahl, ein Satz, eine kleine Skizze. Dann ist die Kontrolle in Sekunden erledigt.</li>
+        <li><strong>Etwa vier von fünf richtig.</strong> Anstrengend, aber machbar. Zu leicht langweilt, zu schwer kippt die Ruhe.</li>
+        <li><strong>Was oft falsch war, kommt wieder.</strong> Fragen mit vielen Fehlern wandern in die nächsten Do Nows, auch Aufgaben von deinen Exit Tickets.</li>
+      </ul>
+      <h4>Bewährte Formate</h4>
+      <ul>
+        <li>Kurze Rechen- oder Faktenfragen („Nenne …“, „Berechne …“)</li>
+        <li>Fehler finden: ein durchgerechnetes Beispiel mit genau einem Fehler</li>
+        <li>Richtig oder falsch, mit kurzer Begründung</li>
+        <li>Zuordnen: Begriff und Definition, Karte und Name, Code und Ausgabe</li>
+        <li>Höchstens eine Frage, die Vorwissen für das heutige Thema aktiviert</li>
+      </ul>
+      <h4>Typische Fallen</h4>
+      <ul>
+        <li>Offene Meinungsfragen („Was denkst du über …?“): schwer zu kontrollieren, kaum Abruf</li>
+        <li>Zu viele oder zu lange Aufgaben, und das Do Now frisst eine Viertelstunde</li>
+        <li>Keine Kontrolle danach, und die Klasse merkt schnell, dass es egal ist</li>
+      </ul>
+    </div>
+  </details>
+  <details class="tip">
+    <summary>So organisierst du es: Ablauf, Material, Zeit</summary>
+    <div class="tip-body">
+      <h4>Ablauf (5–7 Min. mit Kontrolle)</h4>
+      <ol>
+        <li><strong>Bereit, bevor die Klasse sitzt:</strong> immer am selben Ort (Tafel, Beamer, Zettel auf dem Platz), immer mit derselben Überschrift.</li>
+        <li><strong>An das Ritual koppeln:</strong> Begrüßung, Setzen, derselbe Satz („Do Now, vier Minuten, los geht es.“), sichtbarer Timer startet.</li>
+        <li><strong>Stille Einzelarbeit, deine Hände sind frei:</strong> Anwesenheit, Hausaufgaben im Vorbeigehen, gezielter Blick in die Hefte schwächerer Schüler.</li>
+        <li><strong>Kurz kontrollieren (1–2 Min.):</strong> Lösungen aufdecken, Schüler korrigieren selbst mit anderer Farbe, Handzeichen: „Wer hatte Aufgabe 2 falsch?“</li>
+        <li><strong>Nur nachsteuern, wo es hakt:</strong> die Aufgabe mit den meisten Fehlern per Cold Call besprechen, dann klarer Übergang in die Stunde.</li>
+      </ol>
+      <h4>Material</h4>
+      <ul>
+        <li>Fester Platz im Heft (eigene Rubrik oder die letzten Seiten) oder ein Zettel, der abgeheftet wird</li>
+        <li>Eine Folie bzw. Präsentationsfolie als Vorlage, auf der du nur die Fragen austauschst</li>
+        <li>Eine Fragenbank pro Klasse und Thema, aus der du schnell mischen kannst. In der Fachschaft geteilt, spart sie allen Zeit.</li>
+      </ul>
+      <h4>Kleine Dinge, die viel ausmachen</h4>
+      <ul>
+        <li>Der Timer gilt. Sonst dehnt sich das Do Now Woche für Woche aus.</li>
+        <li>Für Schnelle steht immer eine Bonusfrage bereit, damit kein Leerlauf entsteht.</li>
+        <li>Wer zu spät kommt, setzt sich und fängt an. Du unterbrichst nicht.</li>
+        <li>Nicht benoten. Das Do Now ist ein Trainingsraum, Fehler sollen sichtbar werden dürfen.</li>
+        <li>In den ersten Wochen den Ablauf ausdrücklich üben und loben, wenn er klappt.</li>
+      </ul>
+    </div>
+  </details>
   <div class="card">
     <h3>Mein Do Now: 3–5 Wiederholungsfragen</h3>
     <p class="hint">Für eine Stunde der nächsten Woche. Zusammen drei bis fünf Fragen, damit es in drei bis fünf Minuten lösbar bleibt.</p>
@@ -410,6 +475,56 @@ textarea{min-height:4.2em}
   <h3 style="margin-top:1.4rem">Besteht dieses Ticket den Gütecheck?</h3>
   <p class="lead">Wähle, was fehlt, oder „besteht“.</p>
   <div id="tkList"></div>
+  <h3 style="margin-top:1.4rem">Praxistipps zum Exit Ticket</h3>
+  <p class="hint">Zum Aufklappen, bevor du in Station 4 dein eigenes Ticket schreibst.</p>
+  <details class="tip">
+    <summary>Was ein gutes Ticket ausmacht</summary>
+    <div class="tip-body">
+      <ul>
+        <li><strong>Vom Ziel her schreiben:</strong> erst das Mindestziel, dann das Ticket, erst danach die Aktivitäten der Stunde. Das Ticket entsteht vor der Stunde, nicht in der letzten Minute.</li>
+        <li><strong>Eine treffende Aufgabe schlägt fünf daneben.</strong> Lieber eine Aufgabe, die genau das Mindestziel prüft, als viele, die nur das Thema streifen.</li>
+        <li><strong>Die Antwort muss etwas zeigen.</strong> Ja/Nein-Fragen oder „Hast du es verstanden?“ liefern keine Information.</li>
+        <li><strong>Den typischen Fehler sichtbar machen:</strong> Wähle Aufgaben so, dass die häufigste Fehlvorstellung auffällt.</li>
+        <li><strong>Allein, ohne Heft, ohne Nachbarn.</strong> Sonst misst das Ticket nicht, was der Einzelne kann.</li>
+      </ul>
+      <h4>Bewährte Formate</h4>
+      <ul>
+        <li>Eine Aufgabe wie in der Übungsphase, mit anderen Zahlen oder einem anderen Beispiel</li>
+        <li>Ankreuzen mit gezielt gewählten Falschantworten: Jede falsche Antwort steht für einen bestimmten Fehler.</li>
+        <li>Beispiel oder Gegenbeispiel: „Welche dieser Figuren ist ein Parallelogramm? Begründe.“</li>
+        <li>Fehleranalyse: „Lena rechnet ½ + ⅓ = 2/5. Erkläre ihren Fehler.“</li>
+        <li>Ein Begründungssatz („Warum …?“), aber sparsam: Er kostet beim Sortieren Zeit.</li>
+      </ul>
+      <h4>Typische Fallen</h4>
+      <ul>
+        <li>Das Ticket prüft etwas, das in der Stunde nicht geübt wurde</li>
+        <li>Zu viele Aufgaben, sodass keine Zeit zum Auswerten bleibt</li>
+        <li>Tickets werden eingesammelt, aber nie ausgewertet. Dann war es verschenkte Zeit.</li>
+      </ul>
+    </div>
+  </details>
+  <details class="tip">
+    <summary>So organisierst du es: in der Stunde und danach</summary>
+    <div class="tip-body">
+      <h4>In der Stunde</h4>
+      <ol>
+        <li><strong>Zeit fest einplanen:</strong> Das Ticket steht in der Planung bei Minute 40 bzw. 85, nicht „wenn noch Zeit ist“. Ein Wecker oder eine Notiz am Pult hilft.</li>
+        <li><strong>Fertige Zettel:</strong> zwei bis vier Tickets pro A4-Blatt kopieren und schneiden, Name und Datum oben. Alternativ Karteikarten oder Mini-Whiteboards.</li>
+        <li><strong>Gleiche Ansage, sichtbarer Timer:</strong> „Exit Ticket, vier Minuten, allein und still.“</li>
+        <li><strong>Einsammeln mit System:</strong> reihenweise nach vorn oder an der Tür („Ticket abgeben, dann darfst du raus“). Auch das wird Routine.</li>
+        <li><strong>Reserve:</strong> Für Schnelle steht eine Zusatzfrage auf der Rückseite.</li>
+      </ol>
+      <h4>Nach der Stunde</h4>
+      <ul>
+        <li>Direkt nach der Stunde oder in der Pause sortieren, solange du die Stunde noch im Kopf hast. Wie das geht, übst du in Station 5.</li>
+        <li>Ein typisches Fehlerbeispiel zurückbehalten und in der nächsten Stunde anonym zeigen.</li>
+        <li>Der Klasse kurz zurückmelden („22 von 26 hatten es richtig, schaut euch dieses Missverständnis an“). So merken die Schüler, dass das Ticket zählt.</li>
+        <li>Die Ticket-Aufgabe in die nächsten Do Nows übernehmen: heute Exit Ticket, morgen Do Now, nächste Woche noch einmal.</li>
+        <li>Nicht benoten, aber eine Strichliste pro Ticket führen. Über Wochen zeigt sie, wer dauerhaft hinterherhängt.</li>
+        <li>Papier ist meist schneller als ein digitales Formular. Digital lohnt sich nur, wenn die Geräte in Sekunden bereit sind.</li>
+      </ul>
+    </div>
+  </details>
   <p style="margin-top:1.3rem"><button class="btn" data-nav="next">Weiter zu deinem Ticket →</button></p>
 </section>
 
